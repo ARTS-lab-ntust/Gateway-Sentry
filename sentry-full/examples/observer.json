@@ -1,0 +1,17 @@
+{
+  "analysis_mode": "external",
+  "database": "../sentry_observations.db",
+  "upstream_base_url": "http://127.0.0.1:11434/v1",
+  "threshold": 0.5,
+  "include_user": false,
+  "accept_retrieved_parts": true,
+  "hooks": {
+    "local-alarm": {
+      "on": [
+        "injection.flagged",
+        "transport.failed"
+      ],
+      "handler": "sentry_hooks:console_alarm"
+    }
+  }
+}

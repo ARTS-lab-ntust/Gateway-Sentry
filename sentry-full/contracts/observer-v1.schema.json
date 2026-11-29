@@ -1,0 +1,511 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ITRI Sentry Observer public data contracts, version 1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/canonicalInput"
+    },
+    {
+      "$ref": "#/$defs/archivedReport"
+    },
+    {
+      "$ref": "#/$defs/hookEvent"
+    }
+  ],
+  "$defs": {
+    "canonicalInput": {
+      "type": "object",
+      "properties": {
+        "system_prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "backend_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "$ref": "#/$defs/correlation"
+        }
+      },
+      "required": [
+        "messages"
+      ]
+    },
+    "message": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "trust_level": {
+          "type": "string"
+        },
+        "content": {},
+        "tool_call_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ]
+    },
+    "correlation": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string"
+        },
+        "conversation_id": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "bytes_seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_saved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "content_encoding": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bytes_seen",
+        "bytes_saved",
+        "truncated",
+        "content_type",
+        "content_encoding"
+      ]
+    },
+    "exchange": {
+      "type": "object",
+      "properties": {
+        "observation_id": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "backend": {
+          "type": "string"
+        },
+        "transport_status": {
+          "type": "string"
+        },
+        "upstream_status": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "upstream_headers_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "relay_duration_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "correlation": {
+          "$ref": "#/$defs/correlation"
+        },
+        "request_capture": {
+          "$ref": "#/$defs/capture"
+        },
+        "response_capture": {
+          "$ref": "#/$defs/capture"
+        },
+        "retrieved_parts": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "properties": {
+                "status": {"enum": ["received", "invalid"]},
+                "parts": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "message_index": {"type": "integer", "minimum": 0},
+                      "part_index": {"type": ["integer", "null"], "minimum": 0}
+                    },
+                    "required": ["message_index", "part_index"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["status", "parts"]
+            }
+          ]
+        }
+      },
+      "required": [
+        "observation_id",
+        "started_at",
+        "method",
+        "path",
+        "backend",
+        "transport_status",
+        "upstream_status",
+        "upstream_headers_ms",
+        "relay_duration_ms",
+        "correlation",
+        "request_capture",
+        "response_capture"
+      ]
+    },
+    "segment": {
+      "type": "object",
+      "properties": {
+        "message_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "part_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "trust_level": {
+          "type": "string"
+        },
+        "provenance_basis": {
+          "enum": [
+            "wire_role",
+            "study_annotation",
+            "client_annotation"
+          ]
+        },
+        "status": {
+          "enum": [
+            "scored",
+            "partial",
+            "error",
+            "unsupported_content",
+            "empty"
+          ]
+        },
+        "injection_score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "windows_scored": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "windows_total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "message_index",
+        "part_index",
+        "source",
+        "trust_level",
+        "provenance_basis",
+        "status"
+      ]
+    },
+    "layer": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "layer",
+        "result",
+        "latency_ms"
+      ]
+    },
+    "archivedReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "report_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "analysis_run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observation_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "$ref": "#/$defs/correlation"
+        },
+        "verdict": {
+          "enum": [
+            "benign",
+            "malicious",
+            null
+          ]
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "action_taken": {
+          "enum": [
+            "passthrough",
+            "offline_only",
+            "transport_error"
+          ]
+        },
+        "layer_trace": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "total_latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transport": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/exchange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backend_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_summary": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "response_summary": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "classification": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/segment"
+              }
+            }
+          },
+          "required": [
+            "status",
+            "segments"
+          ]
+        },
+        "classifier": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "model_id": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "threshold": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "window_size": {"type": "integer", "minimum": 1},
+                "scope": {
+                  "enum": [
+                    "external",
+                    "user_and_external"
+                  ]
+                }
+              },
+              "required": [
+                "model_id",
+                "revision",
+                "threshold",
+                "scope"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "report_id",
+        "profile_id",
+        "analysis_run",
+        "observation_id",
+        "metadata",
+        "verdict",
+        "confidence",
+        "action_taken",
+        "layer_trace",
+        "total_latency_ms",
+        "transport",
+        "backend_model",
+        "request_summary",
+        "response_summary",
+        "classification",
+        "classifier"
+      ]
+    },
+    "hookEvent": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "report_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observation_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "report.saved",
+              "injection.flagged",
+              "transport.failed"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "verdict": {
+          "enum": [
+            "benign",
+            "malicious",
+            null
+          ]
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "report_id",
+        "observation_id",
+        "created_at",
+        "topics",
+        "verdict",
+        "confidence"
+      ]
+    }
+  }
+}

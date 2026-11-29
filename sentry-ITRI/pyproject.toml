@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "itri-sentry-observer-minimal"
+version = "0.2.4"
+description = "Pass-through model API observer with local analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["fastapi", "httpx>=0.24,<1", "uvicorn"]
+
+[project.optional-dependencies]
+classifier = ["numpy", "onnxruntime", "tokenizers"]
+
+[project.scripts]
+sentry-report = "sentry_report:main"
+
+[tool.setuptools]
+py-modules = ["sentry_proxy", "sentry_report", "sentry_history", "sentry_settings", "sentry_classifier"]
+
+[tool.setuptools.data-files]
+"share/itri-sentry-observer-minimal/contracts" = ["contracts/observer-v1.schema.json"]
+"share/itri-sentry-observer-minimal/examples" = ["examples/observer.json", "examples/wolf-observer.json"]

@@ -1,0 +1,12 @@
+{
+  "database": "../output/piguard-pilot/observations.sqlite",
+  "upstream_base_url": "http://127.0.0.1:11434/v1",
+  "analysis_mode": "external",
+  "classifier": {
+    "factory": "piguard",
+    "options": {"model_dir": "../.sentry-model/meeting-bench/piguard", "threads": 2}
+  },
+  "threshold": 0.5,
+  "include_user": false,
+  "accept_retrieved_parts": true
+}

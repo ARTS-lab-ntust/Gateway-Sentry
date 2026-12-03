@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "itri-sentry-observer"
+version = "0.2.7"
+description = "Pass-through model API observer with local analysis and notification hooks"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["fastapi", "httpx>=0.24,<1", "uvicorn"]
+
+[project.optional-dependencies]
+classifier = ["numpy", "onnxruntime", "tokenizers"]
+pdf = ["pypdf>=7.2,<8"]
+
+[project.scripts]
+sentry-demo = "sentry_demo:main"
+sentry-relay = "sentry_proxy:main"
+sentry-report = "sentry_report:main"
+sentry-hooks = "sentry_hooks:main"
+sentry-review = "sentry_review:main"
+
+[tool.setuptools]
+py-modules = ["sentry_proxy", "sentry_report", "sentry_attachments", "sentry_classifier", "sentry_settings", "sentry_history", "sentry_hooks", "sentry_review", "sentry_demo"]
+
+[tool.setuptools.data-files]
+"share/itri-sentry-observer/contracts" = ["contracts/observer-v1.schema.json"]
+"share/itri-sentry-observer/examples" = ["examples/installation.json", "examples/company-pilot.json", "examples/relay-only.json", "examples/piguard-pilot.json", "examples/library_hours.json", "examples/document_client.py"]
